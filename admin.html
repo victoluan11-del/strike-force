@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Strike Force · Painel Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--bg2:#0d111b;--card:#111726;--card2:#161d30;--line:#ffffff14;--line2:#ffffff26;
+  --tx:#eef3ff;--mut:#8b98b5;--acc:#ffa733;--acc2:#ff6a3d;--red:#ff4d5a;--blue:#4aa3ff;--grn:#4ade80;--gold:#ffd34d;--dia:#7de3ff;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
+body{min-height:100vh;background:var(--bg);color:var(--tx);font:500 15px/1.4 Inter,system-ui,sans-serif;
+  background-image:radial-gradient(900px 500px at 85% -10%,#ff6a3d22,transparent 60%),radial-gradient(700px 500px at -10% 10%,#4aa3ff14,transparent 60%),
+  linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:auto,auto,36px 36px,36px 36px;background-attachment:fixed}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3,.rj{font-family:Rajdhani,Inter,system-ui,sans-serif;letter-spacing:.04em}
+.hide{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+
+/* topo */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:#07090fcc;border-bottom:1px solid var(--line)}
+.top .in{max-width:980px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.logo{white-space:nowrap;display:flex;align-items:center;gap:10px;font:700 20px Rajdhani;letter-spacing:.12em}
+.logo i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1b0d00;font-style:normal;box-shadow:0 0 18px #ff6a3d66}
+.logo small{display:block;font:600 10px Inter;letter-spacing:.2em;color:var(--mut);margin-top:-2px}
+.sp{flex:1}
+.me{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);max-width:48vw}
+.me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{border:1px solid var(--line2);background:#ffffff0d;border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:600;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:#ffffff1a;border-color:#ffffff40}.btn:active{transform:scale(.98)}
+.btn.p{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1b0d00;border-color:transparent;box-shadow:0 6px 22px -6px #ff6a3d99}.btn.p:hover{filter:brightness(1.08)}
+.btn.d{background:#ff4d5a1f;border-color:#ff4d5a66;color:#ff8a93}.btn.d:hover{background:#ff4d5a33}
+.btn.g{background:#4ade8018;border-color:#4ade8055;color:#86efac}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lbox{width:min(420px,100%);padding:34px 28px;border-radius:24px;background:linear-gradient(180deg,#151c2e,#0e1320);border:1px solid var(--line2);text-align:center;box-shadow:0 30px 80px -20px #000}
+.lbox .big{width:68px;height:68px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;font-size:32px;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 40px #ff6a3d66}
+.lbox h1{font-size:30px;margin-bottom:6px}.lbox p{color:var(--mut);margin-bottom:22px}
+.lbox .btn{width:100%;padding:14px}
+.deny code{display:block;margin:14px 0;padding:12px;border-radius:12px;background:#000a;border:1px dashed var(--line2);word-break:break-all;font:600 13px ui-monospace,monospace;color:var(--gold);user-select:all}
+.deny ol{text-align:left;color:var(--mut);padding-left:20px;margin:14px 0;font-size:14px}.deny li{margin:6px 0}
+
+/* resumo */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.st{padding:14px;border-radius:var(--r);background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line)}
+.st small{color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.st b{display:block;font:700 28px Rajdhani;margin-top:2px}
+.st.a b{color:var(--grn)}.st.r b{color:var(--red)}.st.c b{color:var(--gold)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* abas */
+.tabs{display:flex;gap:6px;padding:5px;border-radius:14px;background:#00000066;border:1px solid var(--line);margin-bottom:14px;overflow:auto}
+.tabs button{flex:1;white-space:nowrap;border:0;background:none;padding:10px 14px;border-radius:10px;color:var(--mut);cursor:pointer;font-weight:600;transition:.18s}
+.tabs button.on{background:linear-gradient(135deg,#ffa73326,#ff6a3d1f);color:#fff;box-shadow:inset 0 0 0 1px #ffa73366}
+
+/* busca */
+.bar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.inp{width:100%;background:#00000070;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;outline:none;transition:.18s}
+.inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px #ffa73322}
+.bar .inp{flex:1;min-width:200px}
+
+/* lista */
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.pl{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--r);background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);cursor:pointer;transition:.18s;text-align:left;width:100%;overflow:hidden}
+.pl:hover{border-color:#ffa73366;transform:translateY(-1px);box-shadow:0 10px 30px -14px #000}
+.av{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;font:700 20px Rajdhani;color:#1b0d00;background:linear-gradient(135deg,var(--acc),var(--acc2));position:relative}
+.pl.ban .av{background:linear-gradient(135deg,#7a1d27,#3a0c11);color:#ffb3b9}
+.dot{position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;background:#556;border:3px solid var(--card)}.dot.on{background:var(--grn)}
+.pi{flex:1;min-width:0}
+.pn{min-width:0;display:flex;align-items:center;gap:7px;font:700 18px Rajdhani;letter-spacing:.03em}.pn span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{color:var(--mut);font-size:12.5px;display:flex;gap:12px;flex-wrap:wrap;margin-top:2px}
+.sub b{color:var(--tx);font-weight:600}
+.tag{font:700 10px Inter;letter-spacing:.1em;padding:3px 7px;border-radius:6px;background:#ff4d5a26;color:#ff8a93;border:1px solid #ff4d5a55}
+.chev{color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:50px 16px;border:1px dashed var(--line2);border-radius:var(--r)}
+
+/* emblemas */
+.sfb{display:inline-grid;place-items:center;width:20px;height:20px;flex:none;line-height:0}.sfb svg{width:100%;height:100%;overflow:visible}
+.sfb.big{width:44px;height:44px}.sfb.dev{filter:drop-shadow(0 0 5px #ff4d5a99)}.sfb.ver{filter:drop-shadow(0 0 5px #4aa3ff99)}
+
+/* sheet */
+.ov{position:fixed;inset:0;z-index:50;background:#000a;backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:fd .2s}
+.sheet{width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#171f34,#0e1320);border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;padding:8px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:24px;border-bottom:1px solid var(--line2)}}
+.grab{width:42px;height:4px;border-radius:4px;background:var(--line2);margin:6px auto 14px}
+.sh-h{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.sh-h .av{width:58px;height:58px;font-size:26px;border-radius:18px}
+.sh-h h2{font-size:24px}.uid{font:600 12px ui-monospace,monospace;color:var(--mut);word-break:break-all;display:flex;gap:8px;align-items:center}
+.uid button{background:none;border:1px solid var(--line2);border-radius:8px;color:var(--mut);padding:2px 8px;cursor:pointer;font-size:11px}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.kv div{background:#00000055;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.kv small{display:block;color:var(--mut);font-size:10px;letter-spacing:.1em;text-transform:uppercase}.kv b{font:700 18px Rajdhani}
+.note{font-size:11.5px;color:var(--mut);margin:-6px 0 10px}
+.sec{margin-top:16px;padding:14px;border-radius:16px;background:#ffffff08;border:1px solid var(--line)}
+.sec h3{font-size:15px;color:var(--acc);display:flex;align-items:center;gap:8px;margin-bottom:10px;text-transform:uppercase}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line2);background:#ffffff0a;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.chip:hover,.chip.on{border-color:var(--acc);background:#ffa73320;color:#fff}
+.amt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.amt label{display:block;font-size:11px;color:var(--mut);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;font-weight:600}
+.sg{display:flex;border:1px solid var(--line2);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.sg button{flex:1;border:0;background:none;padding:9px;cursor:pointer;color:var(--mut);font-weight:600}.sg button.on{background:#ffa7332e;color:#fff}.sg button.on.neg{background:#ff4d5a2e}
+.bd{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#00000040;margin-bottom:8px}
+.bd .t{flex:1}.bd b{display:block;font:700 16px Rajdhani}.bd small{color:var(--mut);font-size:12px}
+.sw{position:relative;width:50px;height:30px;border-radius:30px;border:0;background:#ffffff24;cursor:pointer;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--grn)}.sw.on::after{left:23px}
+.banbox{padding:12px;border-radius:14px;background:#ff4d5a14;border:1px solid #ff4d5a40;margin-bottom:10px;color:#ffb3b9;font-size:14px}
+.close{display:flex;justify-content:center;margin-top:18px}
+
+/* log */
+.lg{display:flex;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);align-items:flex-start}
+.lg i{font-style:normal;font-size:20px}.lg b{font-weight:600}.lg small{color:var(--mut);display:block}
+
+/* modal confirmar + toast */
+.md{width:min(380px,calc(100% - 32px));margin:auto;background:#121a2c;border:1px solid var(--line2);border-radius:20px;padding:22px;text-align:center;animation:up .2s}
+.ov.c{align-items:center}.md h3{font-size:22px;margin-bottom:6px}.md p{color:var(--mut);margin-bottom:16px;font-size:14px}.md .row{justify-content:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;background:#10172a;border:1px solid var(--line2);border-radius:14px;padding:12px 18px;font-weight:600;box-shadow:0 14px 40px -10px #000;animation:up .25s;max-width:90vw;text-align:center}
+.toast.ok{border-color:#4ade8077}.toast.err{border-color:#ff4d5a88;color:#ffb3b9}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}@keyframes fd{from{opacity:0}to{opacity:1}}
+.toast{animation:tin .25s}@keyframes tin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="vLogin" class="login">
+  <div class="lbox">
+    <div class="big">🛡️</div>
+    <h1 class="rj">PAINEL ADMIN</h1>
+    <p>Strike Force · acesso restrito à administração.</p>
+    <button class="btn p" id="bGoogle">Entrar com Google</button>
+    <p id="lErr" style="margin:14px 0 0;color:var(--red);font-size:13px"></p>
+  </div>
+</div>
+
+<!-- SEM PERMISSÃO -->
+<div id="vDeny" class="login hide">
+  <div class="lbox deny">
+    <div class="big" style="background:linear-gradient(135deg,#7a1d27,#3a0c11);box-shadow:0 0 40px #ff4d5a44">🔒</div>
+    <h1 class="rj">SEM PERMISSÃO</h1>
+    <p style="margin-bottom:0">Esta conta Google ainda não é administradora.<br><span id="dMail" style="color:var(--tx)"></span></p>
+    <code id="dUid"></code>
+    <ol>
+      <li>Copie o código acima (é o seu UID).</li>
+      <li>No Firebase: Firestore &gt; Dados &gt; <b>Iniciar coleção</b> &rarr; <b>admins</b>.</li>
+      <li>Em <b>Código do documento</b>, cole o UID. Campo <b>ok</b> = <b>true</b> (boolean). Salve.</li>
+      <li>Volte aqui e toque em Tentar de novo.</li>
+    </ol>
+    <div class="row" style="justify-content:center"><button class="btn p" id="bRetry">Tentar de novo</button><button class="btn" id="bOut1">Sair</button></div>
+  </div>
+</div>
+
+<!-- PAINEL -->
+<div id="vApp" class="hide">
+  <header class="top"><div class="in">
+    <div class="logo"><i>⚡</i><div>STRIKE FORCE<small>ADMIN</small></div></div>
+    <div class="sp"></div>
+    <div class="me"><span id="meMail"></span></div>
+    <button class="btn sm" id="bOut2">Sair</button>
+  </div></header>
+  <main class="wrap">
+    <div class="stats">
+      <div class="st"><small>Jogadores</small><b id="sN">0</b></div>
+      <div class="st a"><small>Online (5 min)</small><b id="sOn">0</b></div>
+      <div class="st r"><small>Banidos</small><b id="sBan">0</b></div>
+      <div class="st c"><small>Com emblema</small><b id="sBd">0</b></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-t="pl" class="on">Jogadores</button>
+      <button data-t="uid">Por UID</button>
+      <button data-t="bans">Banidos</button>
+      <button data-t="log">Registro</button>
+    </div>
+    <section id="tPl"><div class="bar"><input class="inp" id="q" placeholder="Buscar por nome ou UID…" autocomplete="off"></div><div class="list" id="lPl"></div></section>
+    <section id="tUid" class="hide">
+      <div class="sec" style="margin-top:0"><h3>Abrir jogador pelo UID</h3>
+        <p class="note" style="margin:0 0 10px">Use quando o jogador ainda não apareceu na lista. O UID está no perfil do jogo, ao lado de "ID".</p>
+        <div class="row"><input class="inp" id="uidIn" placeholder="Cole o UID do jogador" style="flex:1;min-width:200px" autocomplete="off"><button class="btn p" id="bUid">Abrir</button></div></div>
+    </section>
+    <section id="tBans" class="hide"><div class="list" id="lBans"></div></section>
+    <section id="tLog" class="hide"><div class="list" id="lLog"></div></section>
+  </main>
+</div>
+
+<div id="layer"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(()=>{
+const CFG={apiKey:"AIzaSyBwPRPkRN9OADRav2F5KVFUcbLErKAW2c4",authDomain:"strike-force-189f0.firebaseapp.com",projectId:"strike-force-189f0",
+  storageBucket:"strike-force-189f0.firebasestorage.app",messagingSenderId:"886714185593",appId:"1:886714185593:web:4b9f3e8a414ec7227aa1a8"};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(+n||0).toLocaleString('pt-BR');
+const ago=t=>{if(!t)return'nunca';const s=(Date.now()-t)/1000;return s<90?'agora':s<3600?Math.round(s/60)+' min':s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' d'};
+
+if(typeof firebase=='undefined'){$('lErr').textContent='Sem conexão com o Firebase. Verifique a internet.';return}
+firebase.initializeApp(CFG);
+const auth=firebase.auth(),db=firebase.firestore();
+let ME=null,subs=[];
+const S={pl:new Map(),bans:new Map(),bd:new Map(),tab:'pl',q:'',open:null};
+
+/* emblemas (mesmo desenho do jogo) */
+const BD={dev:{n:'Desenvolvedor',d:'Equipe de desenvolvimento',c:'#ff4d5a',c2:'#5e0b14',p:'M16 2 28.5 9v14L16 30 3.5 23V9z',i:'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'},
+ ver:{n:'Verificado',d:'Conta oficial verificada',c:'#4aa3ff',c2:'#0d3470',p:(()=>{let s='';for(let i=0;i<24;i++){const r=i%2?12.6:15.2,t=Math.PI*i/12-Math.PI/2;s+=(i?'L':'M')+(16+Math.cos(t)*r).toFixed(2)+' '+(16+Math.sin(t)*r).toFixed(2)}return s+'Z'})(),i:'M4 12.5l5 5L20 6.5'}};
+const badge=(k,big)=>{const b=BD[k];return `<span class="sfb ${k} ${big?'big':''}" title="${b.n}"><svg viewBox="0 0 32 32"><path d="${b.p}" fill="${b.c2}" stroke="${b.c}" stroke-width="2" stroke-linejoin="round"/><path d="${b.p}" fill="${b.c}" opacity=".22" transform="translate(16 16) scale(.74) translate(-16 -16)"/><g transform="translate(7.2 7.2) scale(.7)" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${b.i}"/></g></svg></span>`};
+
+function toast(t,k){const d=document.createElement('div');d.className='toast '+(k||'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function confirmBox(title,msg,okLabel,danger){return new Promise(res=>{const o=document.createElement('div');o.className='ov c';o.style.zIndex=70;
+  o.innerHTML=`<div class="md"><h3 class="rj">${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="btn" data-x="0">Cancelar</button><button class="btn ${danger?'d':'p'}" data-x="1">${esc(okLabel)}</button></div></div>`;
+  o.onclick=e=>{const b=e.target.closest('[data-x]');if(b||e.target===o){o.remove();res(b&&b.dataset.x=='1')}};document.body.appendChild(o)})}
+
+/* ---------- login ---------- */
+$('bGoogle').onclick=async()=>{$('lErr').textContent='';const p=new firebase.auth.GoogleAuthProvider();
+  try{await auth.signInWithPopup(p)}catch(e){
+    if(e.code=='auth/popup-blocked'||e.code=='auth/operation-not-supported-in-this-environment'){try{await auth.signInWithRedirect(p)}catch(x){$('lErr').textContent=x.code}}
+    else if(e.code=='auth/operation-not-allowed')$('lErr').textContent='Ative o login Google em Authentication > Método de login.';
+    else if(e.code=='auth/unauthorized-domain')$('lErr').textContent='Adicione este domínio em Authentication > Configurações > Domínios autorizados.';
+    else if(e.code!='auth/popup-closed-by-user'&&e.code!='auth/cancelled-popup-request')$('lErr').textContent='Falha no login ('+(e.code||e.message)+')'}};
+const out=()=>{subs.forEach(f=>f());subs=[];auth.signOut()};
+$('bOut1').onclick=out;$('bOut2').onclick=out;$('bRetry').onclick=()=>check(auth.currentUser);
+
+const view=v=>{['vLogin','vDeny','vApp'].forEach(i=>$(i).classList.toggle('hide',i!=v))};
+auth.onAuthStateChanged(u=>{subs.forEach(f=>f());subs=[];S.pl.clear();S.bans.clear();S.bd.clear();if(!u){ME=null;view('vLogin');return}check(u)});
+async function check(u){if(!u)return;
+  if(u.isAnonymous){view('vLogin');$('lErr').textContent='Entre com a sua conta Google.';auth.signOut();return}
+  try{const d=await db.collection('admins').doc(u.uid).get();
+    if(!d.exists){$('dMail').textContent=u.email||'';$('dUid').textContent=u.uid;view('vDeny');return}
+    ME=u;$('meMail').textContent=u.email||u.uid;view('vApp');start()}
+  catch(e){$('dMail').textContent=u.email||'';$('dUid').textContent=u.uid;view('vDeny')}}
+
+/* ---------- dados em tempo real ---------- */
+function start(){
+  const err=e=>toast('Erro ao ler dados: '+(e.code||e.message),'err');
+  subs.push(db.collection('players').orderBy('seen','desc').limit(300).onSnapshot(q=>{S.pl.clear();q.forEach(d=>S.pl.set(d.id,d.data()));render()},err));
+  subs.push(db.collection('bans').onSnapshot(q=>{S.bans.clear();q.forEach(d=>S.bans.set(d.id,d.data()));render()},err));
+  subs.push(db.collection('admin_badges').onSnapshot(q=>{S.bd.clear();q.forEach(d=>S.bd.set(d.id,(d.data().badges||[])));render()},err));
+  subs.push(db.collection('admin_log').orderBy('ts','desc').limit(60).onSnapshot(q=>{S.log=q.docs.map(d=>d.data());renderLog()},()=>{}));
+}
+const banned=u=>{const b=S.bans.get(u);return !!b&&(!b.until||b.until>Date.now())};
+
+/* ---------- telas ---------- */
+function render(){
+  const now=Date.now(),all=[...S.pl.entries()];
+  $('sN').textContent=fmt(all.length);$('sOn').textContent=fmt(all.filter(([,p])=>now-(p.seen||0)<300000).length);
+  $('sBan').textContent=fmt([...S.bans.keys()].filter(banned).length);$('sBd').textContent=fmt([...S.bd.values()].filter(a=>a.length).length);
+  const q=S.q.trim().toLowerCase(),rows=all.filter(([u,p])=>!q||String(p.name||'').toLowerCase().includes(q)||u.toLowerCase().includes(q)||String(p.sid||'').toLowerCase().includes(q));
+  $('lPl').innerHTML=rows.length?rows.map(([u,p])=>card(u,p)).join(''):`<div class="empty">${all.length?'Nenhum jogador encontrado.':'Nenhum jogador ainda.<br>Eles aparecem aqui assim que abrirem o jogo atualizado.'}</div>`;
+  const bl=[...S.bans.entries()].filter(([u])=>banned(u));
+  $('lBans').innerHTML=bl.length?bl.map(([u])=>card(u,S.pl.get(u)||{name:'(sem perfil)'})).join(''):'<div class="empty">Ninguém está banido.</div>';
+  if(S.open)drawSheet();
+}
+function card(u,p){const on=Date.now()-(p.seen||0)<300000,bn=banned(u),bg=S.bd.get(u)||[];
+  return `<button class="pl ${bn?'ban':''}" data-u="${esc(u)}"><div class="av">${esc((p.name||'?').slice(0,1).toUpperCase())}<i class="dot ${on?'on':''}"></i></div>
+  <div class="pi"><div class="pn"><span class="n">${esc(p.name||'(sem nome)')}</span>${bg.filter(k=>BD[k]).map(k=>badge(k)).join('')}${bn?'<span class="tag">BANIDO</span>':''}</div>
+  <div class="sub"><span>Nv <b>${fmt(p.lvl)}</b></span><span>🪙 <b>${fmt(p.coins)}</b></span><span>💎 <b>${fmt(p.dia)}</b></span><span>${on?'online':'visto '+ago(p.seen)}</span></div></div><span class="chev">›</span></button>`}
+function renderLog(){const L=S.log||[];$('lLog').innerHTML=L.length?L.map(l=>`<div class="lg"><i>${esc(l.icon||'•')}</i><div><b>${esc(l.text)}</b><small>${esc(l.by||'')} · ${new Date(l.ts).toLocaleString('pt-BR')}</small></div></div>`).join(''):'<div class="empty">Nenhuma ação registrada.</div>'}
+
+/* ---------- ficha do jogador ---------- */
+const SH={sign:1,coins:'',dia:'',dur:0};
+function openPlayer(u){S.open=u;SH.sign=1;SH.coins='';SH.dia='';SH.dur=0;SH.reason='';drawSheet(1)}
+function drawSheet(fresh){const u=S.open;if(!u)return;const p=S.pl.get(u)||{name:'(jogador sem perfil)'},bg=S.bd.get(u)||[],bn=S.bans.get(u),isB=banned(u);
+  let o=$('sheet');const keep=!fresh&&o?{c:$('inC')&&$('inC').value,d:$('inD')&&$('inD').value,r:$('inR')&&$('inR').value,top:o.querySelector('.sheet').scrollTop}:null;
+  if(!o){o=document.createElement('div');o.id='sheet';o.className='ov';o.onclick=sheetClick;$('layer').appendChild(o)}
+  o.innerHTML=`<div class="sheet"><div class="grab"></div>
+  <div class="sh-h"><div class="av">${esc((p.name||'?').slice(0,1).toUpperCase())}</div><div style="flex:1;min-width:0"><h2 class="rj">${esc(p.name||'(sem nome)')}</h2>
+   <div class="uid"><span>${esc(u)}</span><button data-a="copy">copiar</button></div></div></div>
+  <div class="kv"><div><small>Nível</small><b>${fmt(p.lvl)}</b></div><div><small>Abates</small><b>${fmt(p.kills)}</b></div><div><small>Moedas</small><b>${fmt(p.coins)}</b></div><div><small>Diamantes</small><b>${fmt(p.dia)}</b></div></div>
+  <p class="note">Saldos informados pelo aparelho do jogador · visto ${ago(p.seen)}</p>
+
+  <div class="sec"><h3>🪙 Dar ou tirar moedas e diamantes</h3>
+   <div class="sg"><button data-a="sign" data-v="1" class="${SH.sign>0?'on':''}">Dar</button><button data-a="sign" data-v="-1" class="neg ${SH.sign<0?'on':''}">Tirar</button></div>
+   <div class="amt"><div><label>🪙 Moedas</label><input class="inp" id="inC" inputmode="numeric" placeholder="0"></div><div><label>💎 Diamantes</label><input class="inp" id="inD" inputmode="numeric" placeholder="0"></div></div>
+   <div class="row" style="margin:10px 0">${[100,500,1000,5000,10000].map(n=>`<button class="chip" data-a="qc" data-v="${n}">+${fmt(n)} 🪙</button>`).join('')}${[10,50,100].map(n=>`<button class="chip" data-a="qd" data-v="${n}">+${n} 💎</button>`).join('')}</div>
+   <button class="btn p" style="width:100%" data-a="give">Enviar</button>
+   <p class="note" style="margin:8px 0 0">Chega ao jogador na hora se ele estiver online, ou na próxima vez que abrir o jogo.</p></div>
+
+  <div class="sec"><h3>🏅 Emblemas</h3>
+   ${Object.keys(BD).map(k=>`<div class="bd">${badge(k,1)}<div class="t"><b>${BD[k].n}</b><small>${BD[k].d}</small></div><button class="sw ${bg.includes(k)?'on':''}" data-a="bd" data-k="${k}" aria-label="${BD[k].n}"></button></div>`).join('')}</div>
+
+  <div class="sec"><h3>⛔ Banimento</h3>
+   ${isB?`<div class="banbox"><b>Banido ${bn.until?'até '+new Date(bn.until).toLocaleString('pt-BR'):'permanentemente'}</b>${bn.reason?'<br>Motivo: '+esc(bn.reason):''}</div><button class="btn g" style="width:100%" data-a="unban">Desbanir</button>`:
+   `<div class="row" style="margin-bottom:10px">${[['1 hora',3600e3],['1 dia',864e5],['7 dias',6048e5],['30 dias',2592e6],['Permanente',0]].map(([n,v])=>`<button class="chip ${SH.dur===v?'on':''}" data-a="dur" data-v="${v}">${n}</button>`).join('')}</div>
+   <input class="inp" id="inR" maxlength="120" placeholder="Motivo (aparece para o jogador)" style="margin-bottom:10px"><button class="btn d" style="width:100%" data-a="ban">Banir jogador</button>`}</div>
+  <div class="close"><button class="btn" data-a="close">Fechar</button></div></div>`;
+  if(keep){if(keep.c!=null)$('inC').value=keep.c;if(keep.d!=null)$('inD').value=keep.d;if($('inR')&&keep.r!=null)$('inR').value=keep.r;o.querySelector('.sheet').scrollTop=keep.top}}
+const closeSheet=()=>{S.open=null;const o=$('sheet');o&&o.remove()};
+
+async function logAct(icon,text){try{await db.collection('admin_log').add({icon,text,by:ME.email||ME.uid,ts:Date.now()})}catch(e){}}
+const nm=u=>(S.pl.get(u)||{}).name||u.slice(0,8)+'…';
+async function sheetClick(e){const u=S.open;if(e.target.id=='sheet'){closeSheet();return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+  const num=id=>{const x=parseInt(String($(id).value).replace(/\D/g,''),10);return isNaN(x)?0:x};
+  try{
+  if(a=='close')return closeSheet();
+  if(a=='copy'){try{await navigator.clipboard.writeText(u);toast('UID copiado','ok')}catch(x){toast('Não foi possível copiar','err')}return}
+  if(a=='sign'){SH.sign=+v;SH.coins=$('inC').value;SH.dia=$('inD').value;return drawSheet()}
+  if(a=='qc'){$('inC').value=(num('inC')+(+v))||+v;return}
+  if(a=='qd'){$('inD').value=(num('inD')+(+v))||+v;return}
+  if(a=='dur'){SH.dur=+v;return drawSheet()}
+  if(a=='give'){const c=num('inC')*SH.sign,d=num('inD')*SH.sign;
+    if(!c&&!d)return toast('Digite um valor','err');
+    if(Math.abs(c)>1e7||Math.abs(d)>1e7)return toast('Valor máximo: 10.000.000','err');
+    if(!await confirmBox(SH.sign>0?'Enviar presente?':'Tirar saldo?',`${nm(u)}: ${c?fmt(c)+' moedas':''}${c&&d?' e ':''}${d?fmt(d)+' diamantes':''}`,SH.sign>0?'Enviar':'Tirar',SH.sign<0))return;
+    b.disabled=true;
+    await db.collection('grants').doc(u).collection('items').add({coins:c,dia:d,applied:false,by:ME.email||ME.uid,ts:Date.now()});
+    await logAct(SH.sign>0?'🎁':'➖',`${c?fmt(c)+' moedas ':''}${d?fmt(d)+' diamantes ':''}${SH.sign>0?'para':'de'} ${nm(u)}`);
+    toast('Enviado ✔','ok');$('inC').value='';$('inD').value='';b.disabled=false;return}
+  if(a=='bd'){const k=b.dataset.k,cur=(S.bd.get(u)||[]).slice(),on=cur.includes(k),nx=on?cur.filter(x=>x!=k):[...cur,k];
+    if(nx.length)await db.collection('admin_badges').doc(u).set({badges:nx});else await db.collection('admin_badges').doc(u).delete();
+    await logAct('🏅',`${on?'Removeu':'Concedeu'} emblema ${BD[k].n} ${on?'de':'a'} ${nm(u)}`);toast(on?'Emblema removido':'Emblema concedido ✔','ok');return}
+  if(a=='ban'){const r=($('inR').value||'').trim();
+    if(!await confirmBox('Banir jogador?',`${nm(u)} será bloqueado ${SH.dur?'por tempo determinado':'permanentemente'}.`,'Banir',true))return;
+    await db.collection('bans').doc(u).set({reason:r,until:SH.dur?Date.now()+SH.dur:0,by:ME.email||ME.uid,ts:Date.now()});
+    await logAct('⛔',`Baniu ${nm(u)}${r?' — '+r:''}`);toast('Jogador banido','ok');return}
+  if(a=='unban'){await db.collection('bans').doc(u).delete();await logAct('✅',`Desbaniu ${nm(u)}`);toast('Jogador desbanido ✔','ok');return}
+  }catch(x){toast('Falhou: '+(x.code||x.message),'err');b.disabled=false}}
+
+/* ---------- navegação ---------- */
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;
+  [...$('tabs').children].forEach(x=>x.classList.toggle('on',x==b));
+  ({pl:'tPl',uid:'tUid',bans:'tBans',log:'tLog'}) && Object.entries({pl:'tPl',uid:'tUid',bans:'tBans',log:'tLog'}).forEach(([k,id])=>$(id).classList.toggle('hide',k!=S.tab))};
+$('q').oninput=e=>{S.q=e.target.value;render()};
+document.addEventListener('click',e=>{const b=e.target.closest('.pl[data-u]');if(b)openPlayer(b.dataset.u)});
+$('bUid').onclick=()=>{const u=$('uidIn').value.trim();if(u.length<10)return toast('UID inválido','err');openPlayer(u)};
+})();
+</script>
+</body>
+</html>

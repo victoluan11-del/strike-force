@@ -898,9 +898,46 @@ const guard=setTimeout(release,8000);          // offline/lento: libera sem apag
 function onUser(u){
   SF.user=u;SF.uid=u.uid;SF.anon=u.isAnonymous;SF.email=u.email||(u.providerData[0]&&u.providerData[0].email)||'';SF.ready=true;
   if(typeof ECO!='undefined'){ECO.uid=u.uid;try{esave()}catch(e){}}
+  watch(u.uid);
   db.collection('admin_badges').doc(u.uid).get().then(d=>{clearTimeout(guard);B.addGrants(u.uid,d.exists&&Array.isArray(d.data().badges)?d.data().badges:[])})
    .catch(e=>{SF.error=e.code||e.message;release()});
   try{if(typeof PF!='undefined'&&PF.isOpen)render(0)}catch(e){}}
+/* ---------- perfil público para o painel (nome, nível, saldo; só o próprio jogador grava) ---------- */
+let lastPush=0;
+function pushPlayer(force){const E=typeof ECO!='undefined'?ECO:null;if(!SF.uid||!E||!E.name)return;const n=Date.now();if(!force&&n-lastPush<60000)return;lastPush=n;
+  db.collection('players').doc(SF.uid).set({name:String(E.name).slice(0,20),sid:String(E.id||'').slice(0,20),lvl:(typeof lvl=='function'?lvl(E.xp||0):1)|0,
+   kills:E.kills|0,wins:E.wins|0,coins:E.coins|0,dia:E.dia|0,seen:n}).catch(()=>{})}
+const _es2=g.esave;if(typeof _es2=='function')g.esave=function(){const r=_es2.apply(this,arguments);try{pushPlayer()}catch(e){}return r};
+addEventListener('visibilitychange',()=>{if(document.hidden)pushPlayer(1)});
+
+/* ---------- ban em tempo real ---------- */
+let banTimer=0;
+function showBan(b){let o=document.getElementById('sfban');
+  const act=b&&(!b.until||b.until>Date.now());clearTimeout(banTimer);
+  if(!act){if(o)o.remove();return}
+  if(b.until)banTimer=setTimeout(()=>showBan(b),Math.min(b.until-Date.now()+500,2147000000));
+  if(!o){o=document.createElement('div');o.id='sfban';o.style.cssText='position:fixed;inset:0;z-index:2147483000;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;background:#0a0305f2;color:#fff;font:700 16px Rajdhani,system-ui,sans-serif;touch-action:none';document.body.appendChild(o)}
+  const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  o.innerHTML=`<div style="font-size:54px">⛔</div><div style="font:800 30px Rajdhani,system-ui;color:#ff4d5a;letter-spacing:.08em">CONTA SUSPENSA</div>
+   <div style="opacity:.85;max-width:320px">${b.reason?'Motivo: '+esc(b.reason):'Sua conta foi suspensa pela administração.'}</div>
+   <div style="opacity:.7">${b.until?'Até '+new Date(b.until).toLocaleString('pt-BR'):'Suspensão permanente'}</div>
+   <div style="opacity:.45;font-size:12px;letter-spacing:.1em">ID ${esc(SF.uid)}</div>`}
+
+/* ---------- ouvintes da conta: ban + moedas/diamantes enviados pelo admin ---------- */
+let unsub=[];
+function watch(uid){unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];
+  unsub.push(db.collection('bans').doc(uid).onSnapshot(d=>showBan(d.exists?d.data():null),()=>{}));
+  unsub.push(db.collection('grants').doc(uid).collection('items').where('applied','==',false).onSnapshot(q=>{q.docChanges().forEach(c=>{if(c.type!='removed')applyGrant(c.doc)})},()=>{}));
+  pushPlayer(1)}
+function applyGrant(d){const E=typeof ECO!='undefined'?ECO:null;if(!E)return;const g2=d.data()||{};
+  E.gdone=Array.isArray(E.gdone)?E.gdone:[];
+  if(!E.gdone.includes(d.id)){
+   const cap=v=>Math.max(-1e7,Math.min(1e7,Math.trunc(+v||0))),c=cap(g2.coins),x=cap(g2.dia);
+   E.coins=Math.max(0,(E.coins|0)+c);E.dia=Math.max(0,(E.dia|0)+x);E.gdone.push(d.id);E.gdone=E.gdone.slice(-200);
+   try{esave()}catch(e){}
+   if(c)say((c>0?'+':'')+c+' 🪙 DA ADMINISTRAÇÃO','#ffd34d');if(x)say((x>0?'+':'')+x+' 💎 DA ADMINISTRAÇÃO','#7de3ff')}
+  d.ref.update({applied:true,appliedAt:Date.now()}).catch(()=>{})}
+
 auth.onAuthStateChanged(u=>{if(u)onUser(u);else auth.signInAnonymously().catch(e=>{SF.error=e.code||e.message;release()})});
 
 /* vincular / entrar com Google (mantém o uid quando a conta ainda é anônima) */
